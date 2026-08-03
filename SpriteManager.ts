@@ -91,6 +91,62 @@ class SpriteManager {
     ctx.restore();
   }
 
+  drawImageToQuad(ctx: CanvasRenderingContext2D, image: HTMLImageElement | null, 
+    sx: number, sy: number, sw: number, sh: number,
+    quad: [[number, number], [number, number], [number, number], [number, number]], a: number = 1) {
+    if (!image) return;
+
+    const drawTriangle = (srcPts: [number, number][],dstPts: [number, number][]) => {
+      const [u0, v0] = srcPts[0], [u1, v1] = srcPts[1], [u2, v2] = srcPts[2];
+      const [px0, py0] = dstPts[0], [px1, py1] = dstPts[1], [px2, py2] = dstPts[2];
+
+      const det = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0);
+      if (Math.abs(det) < 1e-10) return;
+
+      const a_ = ((px1 - px0) * (v2 - v0) - (px2 - px0) * (v1 - v0)) / det,
+        b_ = ((px2 - px0) * (u1 - u0) - (px1 - px0) * (u2 - u0)) / det,
+        c_ = ((py1 - py0) * (v2 - v0) - (py2 - py0) * (v1 - v0)) / det,
+        d_ = ((py2 - py0) * (u1 - u0) - (py1 - py0) * (u2 - u0)) / det,
+        e_ = px0 - a_ * u0 - b_ * v0, f_ = py0 - c_ * u0 - d_ * v0;
+
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      ctx.moveTo(dstPts[0][0], dstPts[0][1]);
+      ctx.lineTo(dstPts[1][0], dstPts[1][1]);
+      ctx.lineTo(dstPts[2][0], dstPts[2][1]);
+      ctx.closePath();
+      ctx.clip();
+      ctx.transform(a_, c_, b_, d_, e_, f_);
+      ctx.drawImage(image, sx, sy, sw, sh, sx, sy, sw, sh);
+      ctx.restore();
+    };
+
+    const s00: [number, number] = [sx, sy], s10: [number, number] = [sx + sw, sy], 
+      s11: [number, number] = [sx + sw, sy + sh], s01: [number, number] = [sx, sy + sh];
+
+    drawTriangle([s00, s10, s01],[quad[0], quad[1], quad[3]]);
+    drawTriangle([s10, s11, s01],[quad[1], quad[2], quad[3]]);
+  }
+
+  drawSpriteToQuad(ctx: CanvasRenderingContext2D,spriteName: string,
+    quad: [[number, number], [number, number], [number, number], [number, number]],alpha: number = 1) {
+    if (this.spritePaths[spriteName] || this.processedSprites[spriteName]) {
+      let s = this.getImage(spriteName);
+      if (!s) return;
+      try {
+        this.drawImageToQuad(ctx, s, 0, 0, s.width, s.height, quad, alpha);
+      } catch (e) {
+        console.log('Unable to draw image ' + spriteName);
+      }
+      return;
+    }
+    if (this.miniSprites[spriteName]?.sheetName) {
+      let s = this.miniSprites[spriteName];
+      this.drawImageToQuad(ctx, this.getImage(s.sheetName),s.left, s.top, s.width, s.height,quad, alpha);
+    }
+  }
+
   drawSprite(ctx:CanvasRenderingContext2D, spriteName:string, left:number, top:number, width:number, height:number, rotation:number, alpha:number=1) {
     if (this.spritePaths[spriteName] || this.processedSprites[spriteName]) {
       let s = this.getImage(spriteName);
