@@ -232,6 +232,7 @@ export default class BaseComponent {
   }
 
   purge() {
+    this.display = false;
     this.sterilize();
     this.subscriptions.forEach(s => {
       eventDispatcher.unsubscribeFrom(s.type, s.handler);

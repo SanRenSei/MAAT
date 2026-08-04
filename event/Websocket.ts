@@ -53,6 +53,7 @@ class WebsocketConnection {
           localStorage.wsUUID = jsonMsg.uuid;
         }
         jsonMsg.type = 'socket';
+        console.log(jsonMsg)
         eventDispatcher.dispatchEvent(jsonMsg);
       } catch (e) {
         console.log(e);

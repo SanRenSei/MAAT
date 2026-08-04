@@ -6,7 +6,7 @@ import Clickable from "./Clickable.js";
 export default class Text extends BaseComponent {
   color: string;
   font: string;
-  text: string;
+  text: string | (() => string);
   weight: any;
   relativeLineHeight: number;
   maxSize?: number;
@@ -15,7 +15,7 @@ export default class Text extends BaseComponent {
   glowBlur?: number;
   drawFromTop?: boolean;
 
-  constructor(text:string, {color, weight, font, relativeLineHeight, maxSize, fontSize, glowColor, glowBlur, drawFromTop}:any = {}) {
+  constructor(text:string | (() => string), {color, weight, font, relativeLineHeight, maxSize, fontSize, glowColor, glowBlur, drawFromTop}:any = {}) {
     super();
     this.color = color || '#000000';
     this.font = font || 'Arial';

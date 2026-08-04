@@ -1,16 +1,17 @@
 
-import BaseComponent from "./BaseComponent.js";
+import BaseComponent from "./BaseComponent.ts";
 
 export default class AnimatedSprite extends BaseComponent {
+  parent: BaseComponent;
+  baseSpriteName: string;
+  numFrames: number;
+  loopTime: number;
+  startTime: number;
 
-  constructor(parent, sprites, numFrames, params) {
+  constructor(parent:BaseComponent, baseSpriteName:string, numFrames:number, params?:any) {
     super();
     this.parent = parent;
-    if (typeof sprites == 'string') {
-      this.baseSpriteName = sprites;
-    } else {
-      this.sprites = sprites;
-    }
+    this.baseSpriteName = baseSpriteName;
     this.numFrames = numFrames;
     this.loopTime = params?.loopTime || 1000;
     this.startTime = new Date().getTime();
@@ -19,11 +20,7 @@ export default class AnimatedSprite extends BaseComponent {
 
   update() {
     let frameNum = Math.floor((new Date().getTime()-this.startTime)%this.loopTime/(this.loopTime/this.numFrames));
-    if (this.baseSpriteName) {
-      this.parent.sprite = this.baseSpriteName + (frameNum+1);
-    } else {
-      this.parent.sprite = this.sprites[frameNum];
-    }
+    this.parent.sprite = this.baseSpriteName + (frameNum+1);
   }
 
 }

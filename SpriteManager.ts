@@ -22,6 +22,17 @@ class SpriteManager {
     this.processedSprites = assetPaths.processedSprites || {};
   }
 
+  unpackAnimatedSprite(baseSpriteName: string, numSprite: number, props: {sheetName:string, offsetX:number, offsetY:number, gapX:number, gapY:number, width:number, height:number, numCol:number}) {
+    let {sheetName, offsetX, offsetY, gapX, gapY, width, height, numCol} = props;
+    for (let i=1;i<=numSprite;i++) {
+      this.miniSprites[baseSpriteName+i] = {
+        sheetName, width, height,
+        top: offsetY + Math.floor((i-1)/numCol)*(height+gapY),
+        left: offsetX + ((i-1)%numCol)*(width+gapX)
+      };
+    }
+  }
+
   load(spriteName:any) {
     if (!this.sprites[spriteName] && this.spritePaths[spriteName]) {
       let newImage = new Image();
